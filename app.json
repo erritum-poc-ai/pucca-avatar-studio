@@ -1,0 +1,13 @@
+{
+  "expo": {
+    "name": "Pucca Playroom",
+    "slug": "pucca-avatar-studio",
+    "version": "1.0.0",
+    "userInterfaceStyle": "light",
+    "ios": { "supportsTablet": true, "bundleIdentifier": "com.erritum.puccaplayroom" },
+    "android": { "package": "com.erritum.puccaplayroom" },
+    "web": { "bundler": "metro", "output": "single", "name": "Pucca Playroom" },
+    "plugins": ["expo-sharing"],
+    "updates": { "enabled": false }
+  }
+}
