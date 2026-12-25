@@ -6,6 +6,7 @@ android/
 coverage/
 playwright-report/
 test-results/
+.terraform/
 *.log
 .env*
 *.keystore
