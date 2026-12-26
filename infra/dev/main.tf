@@ -111,6 +111,8 @@ resource "azapi_resource" "static_site" {
   response_export_values = ["properties.defaultHostname"]
 
   lifecycle {
+    prevent_destroy = true
+
     precondition {
       condition     = alltrue([for k in keys(local.tags) : !can(regex("^(azure|microsoft|windows)", lower(k)))])
       error_message = "Tag names must not start with reserved prefixes (azure, microsoft, windows)."
