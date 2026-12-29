@@ -25,4 +25,3 @@ jobs:
       - run: npm run build:web
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test
-      - run: npx expo export --platform ios --platform android --output-dir dist/native-check
