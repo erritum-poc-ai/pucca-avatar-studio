@@ -1,10 +1,10 @@
-import { useRef, useState } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-import Svg, { SvgXml } from 'react-native-svg';
+import { SvgXml } from 'react-native-svg';
 import { avatarFilename, avatarSvg, categories, characters, defaultLook, randomLook, wardrobe } from './src/wardrobe';
 import type { Category, Character, Look } from './src/wardrobe';
-import { exportNative, exportWeb } from './src/exportAvatar';
+import { exportWeb } from './src/exportAvatar';
 
 const ink = '#302039';
 const muted = '#674e68';
@@ -21,7 +21,6 @@ function Studio() {
   const [looks, setLooks] = useState<Record<Character, Look>>({ Pucca: defaultLook, Garu: defaultLook });
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
-  const svg = useRef<Svg>(null);
   const look = looks[character];
   const xml = avatarSvg(character, look);
   const option = wardrobe[category][look[category]];
@@ -36,9 +35,8 @@ function Studio() {
     setNotice('');
     try {
       const filename = avatarFilename(character);
-      if (Platform.OS === 'web') await exportWeb(xml, filename);
-      else await exportNative(svg.current, filename);
-      setNotice(Platform.OS === 'web' ? 'PNG download started.' : 'Share sheet closed.');
+      await exportWeb(xml, filename);
+      setNotice('PNG download started.');
     } catch (error) {
       setNotice(error instanceof Error ? error.message : 'Export failed. Please try again.');
     } finally {
@@ -69,12 +67,12 @@ function Studio() {
                 <Text style={s.badge}>512 × 512</Text>
               </View>
               <View style={[s.stage, wardrobe.backdrop[look.backdrop].name === 'Transparent' && s.transparent]} accessible accessibilityRole="image" accessibilityLabel={`${character} wearing ${wardrobe.outfit[look.outfit].name}; accessory: ${wardrobe.accessory[look.accessory].name}; backdrop: ${wardrobe.backdrop[look.backdrop].name}`}>
-                <SvgXml xml={xml} override={{ width: '100%', height: '100%', ref: svg, accessible: false, 'aria-hidden': true }} />
+                <SvgXml xml={xml} override={{ width: '100%', height: '100%', accessible: false, 'aria-hidden': true }} />
               </View>
               <View style={s.previewFoot}>
                 <View style={s.previewText}><Text style={s.characterName}>{character}</Text><Text style={s.small}>Your current look</Text></View>
                 <Pressable accessibilityRole="button" accessibilityState={{ disabled: busy, busy }} disabled={busy} onPress={save} style={({ pressed }) => [s.save, (pressed || busy) && s.pressed]}>
-                  <Text style={s.saveText}>{busy ? 'Preparing…' : Platform.OS === 'web' ? 'Download PNG' : 'Share PNG'}</Text>
+                  <Text style={s.saveText}>{busy ? 'Preparing…' : 'Download PNG'}</Text>
                 </Pressable>
               </View>
               {!!notice && <Text role="alert" accessibilityLiveRegion="polite" style={s.notice}>{notice}</Text>}
