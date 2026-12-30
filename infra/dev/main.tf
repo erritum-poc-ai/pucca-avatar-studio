@@ -104,7 +104,8 @@ resource "azapi_resource" "static_site" {
       stagingEnvironmentPolicy = "Disabled"
       publicNetworkAccess      = "Enabled"
       enterpriseGradeCdnStatus = "Disabled"
-      provider                 = "None"
+      # Azure records the deployment client here after the first release.
+      provider = "GitHub"
     }
   }
 
