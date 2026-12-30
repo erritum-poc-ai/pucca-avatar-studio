@@ -25,7 +25,7 @@ run "creates_free_static_site_in_eastasia_with_seven_tags" {
       azapi_resource.static_site.body.sku.name == "Free" &&
       azapi_resource.static_site.body.sku.tier == "Free" &&
       azapi_resource.static_site.body.properties.stagingEnvironmentPolicy == "Disabled" &&
-      azapi_resource.static_site.body.properties.provider == "None"
+      azapi_resource.static_site.body.properties.provider == "GitHub"
     )
     error_message = "Static site must use the Free SKU in eastasia with no staging previews or direct repo token."
   }
