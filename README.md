@@ -16,6 +16,8 @@ Use Node.js 26 and npm. Install once with `npm ci`.
 
 ## Verify
 
+Expo SDK 58 expects the TypeScript 6.0.3 package for tooling compatibility. The typecheck script runs TypeScript 7.1.2 through the @typescript/native npm alias. Update both pins when upgrading Expo.
+
 ```sh
 npm run typecheck
 npm test
