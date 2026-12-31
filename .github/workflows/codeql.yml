@@ -1,0 +1,72 @@
+name: CodeQL advanced
+on:
+  push:
+    branches: [main, "releases/**"]
+  pull_request:
+  merge_group:
+    types: [checks_requested]
+  schedule:
+    - cron: "23 3 * * 2"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    name: CodeQL advanced (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [actions, javascript-typescript]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        env:
+          GIT_CONFIG_COUNT: "1"
+          GIT_CONFIG_KEY_0: init.defaultBranch
+          GIT_CONFIG_VALUE_0: main
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+          queries: security-extended
+      # Default setup owns GitHub uploads during preflight. Both modes run
+      # the same analysis and check every result before the job can pass.
+      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          category: /language:${{ matrix.language }}
+          output: ${{ runner.temp }}/codeql-results
+          upload: ${{ vars.CODEQL_ADVANCED == 'enabled' && 'always' || 'never' }}
+      - name: Validate scan results
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib, sys
+
+          directory = pathlib.Path(os.environ['RUNNER_TEMP']) / 'codeql-results'
+          runs = []
+          for path in directory.rglob('*.sarif'):
+              runs.extend(json.loads(path.read_text())['runs'])
+          if not runs:
+              sys.exit('CodeQL produced no analysis runs')
+          findings = 0
+          for run in runs:
+              findings += len(run['results'])
+              for invocation in run.get('invocations', []):
+                  if not invocation['executionSuccessful']:
+                      sys.exit('CodeQL execution failed')
+                  for key in ('toolExecutionNotifications', 'toolConfigurationNotifications'):
+                      for notice in invocation.get(key, []):
+                          if notice.get('level', 'warning') in ('error', 'warning'):
+                              findings += 1
+          if findings:
+              sys.exit(f'CodeQL returned {findings} results or diagnostics. Review code scanning before promotion.')
+          print(f'Checked {len(runs)} CodeQL runs. No findings.')
+          PY
