@@ -26,7 +26,7 @@
   },
   "overrides": {
     "css-select": "7.0.0",
-    "minimatch": "11.0.31"
+    "minimatch": "11.0.33"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
